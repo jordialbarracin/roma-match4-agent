@@ -8,7 +8,7 @@ class KeylessSearchEngine:
     def __init__(self, timeout: float = 6.0):
         self.timeout = timeout
         self.headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            "User-Agent": "ROMAWebAgent/1.0 (AMD-AI-League; https://github.com/jordialbarracin/roma-match4-agent)",
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "en-US,en;q=0.9",
         }
@@ -98,18 +98,21 @@ class KeylessSearchEngine:
         results = []
         try:
             clean_q = re.sub(r'[^\w\s]', '', query).strip()
-            api_url = f"https://en.wikipedia.org/w/api.php?action=opensearch&search={urllib.parse.quote(clean_q)}&limit={max_results}&namespace=0&format=json"
+            api_url = f"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={urllib.parse.quote(clean_q)}&srlimit={max_results}&format=json"
             resp = self.client.get(api_url)
             if resp.status_code == 200:
                 data = resp.json()
-                if len(data) >= 4:
-                    titles, snippets, urls = data[1], data[2], data[3]
-                    for t, s, u in zip(titles, snippets, urls):
-                        results.append({
-                            "title": t,
-                            "url": u,
-                            "snippet": s
-                        })
+                for item in data.get("query", {}).get("search", []):
+                    title = item.get("title", "")
+                    if not title:
+                        continue
+                    url = f"https://en.wikipedia.org/wiki/{urllib.parse.quote(title.replace(' ', '_'))}"
+                    snippet = re.sub(r'<[^>]+>', '', item.get("snippet", ""))
+                    results.append({
+                        "title": title,
+                        "url": url,
+                        "snippet": snippet
+                    })
         except Exception:
             pass
         return results

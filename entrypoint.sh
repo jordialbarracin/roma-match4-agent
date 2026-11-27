@@ -14,10 +14,13 @@ for i in {1..30}; do
     sleep 1
 done
 
-# If arguments were provided to entrypoint, execute them
-if [ $# -gt 0 ]; then
-    exec "$@"
-else
-    # Keep container alive for evaluation harness execution
+# Handle evaluation CLI flags, serve mode, or arbitrary commands
+if [ $# -eq 0 ]; then
     wait $DAEMON_PID
+elif [[ "$1" == -* ]]; then
+    exec python3 /app/app.py "$@"
+elif [[ "$*" == *"--serve"* ]]; then
+    wait $DAEMON_PID
+else
+    exec "$@"
 fi
