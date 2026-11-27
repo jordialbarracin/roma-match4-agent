@@ -1,5 +1,5 @@
 # Official AMD ROCm PyTorch Base Image (Mandated by AMD AI League)
-FROM rocm/pytorch:rocm6.2_ubuntu22.04_py3.10_pytorch_2.3.0
+FROM rocm/pytorch:latest
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHONUNBUFFERED=1
@@ -16,18 +16,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxslt1-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python requirements with --no-deps to preserve ROCm PyTorch
+# Install Python requirements
 COPY requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir --no-deps -r /app/requirements.txt \
-    && pip install --no-cache-dir \
-       anyio \
-       certifi \
-       sniffio \
-       idna \
-       h11 \
-       httpcore \
-       starlette \
-       click
+RUN pip install --no-cache-dir -r /app/requirements.txt
 
 # Copy application source code
 COPY . /app
